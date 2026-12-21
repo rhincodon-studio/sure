@@ -5,6 +5,9 @@ class LunchflowAccount < ApplicationRecord
   if encryption_ready?
     encrypts :raw_payload
     encrypts :raw_transactions_payload
+    # Added after the other payloads: rows synced earlier stay readable until
+    # they are encrypted; new writes are always encrypted.
+    encrypts :raw_holdings_payload, support_unencrypted_data: true
   end
 
   belongs_to :lunchflow_item
@@ -37,7 +40,12 @@ class LunchflowAccount < ApplicationRecord
 
     assign_attributes(
       current_balance: nil, # Balance not provided by accounts endpoint
-      currency: parse_currency(snapshot[:currency]) || "USD",
+      # The accounts endpoint usually omits currency (the balance endpoint is
+      # the authoritative source) — preserve what we already know rather than
+      # resetting an established account to USD. Normalize the preserved value
+      # too: a blank/invalid stored currency must fall through to USD, not
+      # propagate (blank would fail the presence validation and break import).
+      currency: parse_currency(snapshot[:currency]) || parse_currency(currency) || "USD",
       name: display_name,
       account_id: snapshot[:id].to_s,
       account_status: snapshot[:status],
