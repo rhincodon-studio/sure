@@ -96,8 +96,8 @@ gem "rqrcode", "~> 3.0"
 gem "webauthn", "~> 3.4"
 gem "websocket-driver", "~> 0.9"
 gem "activerecord-import"
-gem "rubyzip", "~> 3.4"
-gem "pdf-reader", "~> 2.12"
+gem "rubyzip", "~> 3.9"
+gem "pdf-reader", "~> 2.17"
 
 # OpenID Connect, OAuth & SAML authentication
 gem "omniauth", "~> 2.2"
