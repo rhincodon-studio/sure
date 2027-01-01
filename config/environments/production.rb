@@ -70,7 +70,8 @@ Rails.application.configure do
   config.log_level = ENV.fetch("RAILS_LOG_LEVEL", "info")
 
   if ENV["REDIS_URL"].present?
-    config.cache_store = :redis_cache_store, { url: ENV["REDIS_URL"] }
+    # Most report caches set no TTL of their own; without a default, Redis grows without bound.
+    config.cache_store = :redis_cache_store, { url: ENV["REDIS_URL"], expires_in: 7.days }
   end
 
   config.action_mailer.perform_caching = false
