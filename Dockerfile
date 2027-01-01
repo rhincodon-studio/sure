@@ -28,6 +28,14 @@ RUN apt-get update -qq \
     && apt-get install --no-install-recommends -y "postgresql-client-${PG_CLIENT_MAJOR}" \
     && rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
+# The Ruby image bundles its own debug and rdoc, which lag behind security fixes.
+# The app does not use debug in production and gets rdoc from the Gemfile.lock.
+RUN gem uninstall debug --all --executables --install-dir "$(ruby -e 'print Gem.default_dir')" \
+    && rm -rf /usr/local/bin/rdoc /usr/local/bin/ri \
+        /usr/local/lib/ruby/[0-9]*/rdoc /usr/local/lib/ruby/[0-9]*/rdoc.rb \
+        /usr/local/lib/ruby/gems/*/gems/rdoc-* \
+        /usr/local/lib/ruby/gems/*/specifications/default/rdoc-*.gemspec
+
 # Set production environment
 ARG BUILD_COMMIT_SHA
 ENV RAILS_ENV="production" \
